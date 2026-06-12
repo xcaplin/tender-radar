@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tender Radar | Run 1.16</title>
+<style>
+  :root {
+    --font: 'Aptos','Aptos Display',ui-sans-serif,'Segoe UI Variable','Segoe UI',system-ui,sans-serif;
+    --bg:#ffffff;--surface:#f5f5f5;--surface2:#ebebeb;--border:#c8c8c8;--border-strong:#888888;
+    --text:#0a0a0a;--text-muted:#3a3a3a;--text-dim:#767676;
+    --blue:#0050b3;--blue-bg:#e6f0ff;--blue-border:#99c0ff;
+    --amber:#7a4800;--amber-bg:#fff3e0;--amber-border:#ffcc80;
+    --red:#9b0000;--red-bg:#fff0f0;--red-border:#ffb3b3;
+    --green:#1a5c1a;--green-bg:#e6f4e6;--green-border:#99d099;
+    --purple:#5c0080;--purple-bg:#f5e6ff;--purple-border:#cc80ff;
+    --grey:#3a3a3a;--grey-bg:#ebebeb;--grey-border:#c8c8c8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .header{border-bottom:2px solid var(--text);padding:24px 40px;display:flex;justify-content:space-between;align-items:flex-end;position:sticky;top:0;background:var(--bg);z-index:100}
+  .header-left h1{font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em}
+  .header-left .subtitle{color:var(--text-muted);font-size:11px;margin-top:4px;letter-spacing:0.04em}
+  .header-right{text-align:right;font-size:11px;color:var(--text-muted)}
+  .scan-date{font-weight:700;font-size:12px;color:var(--text);letter-spacing:0.06em}
+  .summary-bar{display:flex;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto}
+  .summary-stat{flex:1;min-width:100px;padding:16px 20px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:3px}
+  .summary-stat:first-child{padding-left:40px}
+  .summary-stat:last-child{border-right:none}
+  .stat-value{font-size:26px;font-weight:700;line-height:1;color:var(--text)}
+  .stat-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;font-weight:600}
+  .stat-link{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:3px}
+  .stat-link:hover .stat-value{text-decoration:underline;text-underline-offset:3px}
+  .scope-bar{padding:5px 40px;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .scope-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;flex-shrink:0}
+  .scope-item{font-size:10px;color:var(--text-dim)}
+  .scope-sep{color:var(--border);font-size:10px}
+  .filters{padding:12px 40px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;background:var(--surface)}
+  .filter-label{color:var(--text-dim);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-right:2px}
+  .filter-btn{padding:4px 12px;border-radius:2px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text-muted);font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;transition:all 0.1s ease}
+  .filter-btn:hover{border-color:var(--text);color:var(--text);background:var(--surface)}
+  .filter-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .divider{border-left:1px solid var(--border);margin:0 4px;height:18px;display:inline-block}
+  .content{padding:28px 40px;display:flex;flex-direction:column;gap:12px}
+  .section-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;color:var(--text-dim);padding:4px 0 6px 0;border-bottom:1px solid var(--border);margin-bottom:2px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+  .section-label:first-child{margin-top:0}
+  .section-label:hover{color:var(--text)}
+  .section-toggle{font-size:13px;font-weight:400;color:var(--text-dim);letter-spacing:0;text-transform:none;transition:transform 0.2s ease;display:inline-block;line-height:1;flex-shrink:0}
+  .section-label.collapsed .section-toggle{transform:rotate(-90deg)}
+  .section-body{}
+  .section-body.collapsed{display:none}
+  .opp-card{border:1px solid var(--border);border-radius:3px;overflow:hidden;transition:border-color 0.15s ease,box-shadow 0.15s ease}
+  .opp-card:hover{border-color:var(--border-strong);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .card-header{display:flex;align-items:stretch;cursor:pointer;user-select:none}
+  .card-status-bar{width:4px;flex-shrink:0}
+  .card-main{flex:1;padding:14px 20px;display:flex;align-items:center;gap:20px;background:var(--bg)}
+  .card-id{font-size:10px;color:var(--text-dim);letter-spacing:0.1em;font-weight:700;min-width:76px;flex-shrink:0}
+  .card-title-block{flex:1;min-width:0}
+  .card-title{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-commissioner{font-size:11px;color:var(--text-muted);margin-top:2px}
+  .card-meta{display:flex;gap:20px;align-items:center;flex-shrink:0}
+  .meta-item{text-align:right}
+  .meta-value{font-size:13px;font-weight:700;color:var(--text)}
+  .meta-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;font-weight:600}
+  .status-badge,.rec-badge{padding:3px 9px;border-radius:2px;font-size:10px;font-weight:700;flex-shrink:0;border:1px solid;letter-spacing:0.04em;text-transform:uppercase}
+  .status-pmen{background:var(--grey-bg);color:var(--grey);border-color:var(--grey-border)}
+  .status-below{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+  .status-consult{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-border)}
+  .status-excluded{background:#f0f0f0;color:#555555;border-color:#aaaaaa}
+  .rec-shape{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
+  .rec-monitor{background:var(--grey-bg);color:var(--grey);border-color:var(--grey-border)}
+  .rec-walk{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+  .rec-watch{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-border)}
+  .rec-excluded{background:#f0f0f0;color:#555555;border-color:#aaaaaa}
+  .chevron{color:var(--text-dim);font-size:14px;padding:0 16px;display:flex;align-items:center;background:var(--bg);transition:transform 0.15s ease;flex-shrink:0;font-weight:700}
+  .opp-card.open .chevron{transform:rotate(180deg)}
+  .card-detail{display:none;background:var(--surface);border-top:1px solid var(--border)}
+  .opp-card.open .card-detail{display:block}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border)}
+  .detail-section{padding:18px 20px;border-right:1px solid var(--border)}
+  .detail-section:last-child{border-right:none}
+  .detail-section-title{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;color:var(--text-dim);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+  .detail-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:12px}
+  .detail-row:last-child{margin-bottom:0}
+  .detail-key{color:var(--text-muted);flex-shrink:0;min-width:95px}
+  .detail-val{color:var(--text);text-align:right;font-weight:600}
+  .criteria-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .criterion{padding:2px 7px;border-radius:2px;font-size:10px;font-weight:600;border:1px solid}
+  .criterion.met{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+  .criterion.unmet{background:var(--red-bg);color:var(--red);border-color:var(--red-border);opacity:0.7}
+  .criterion.unclear{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+  .detail-notes{padding:16px 20px;font-size:12px;color:var(--text-muted);line-height:1.65;border-bottom:1px solid var(--border);background:var(--bg)}
+  .detail-notes strong{color:var(--text);font-weight:700}
+  .detail-links{padding:12px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bg)}
+  .tender-link{font-size:11px;font-weight:600;color:var(--blue);text-decoration:none;border:1px solid var(--blue-border);background:var(--blue-bg);padding:4px 11px;border-radius:2px;transition:all 0.1s ease}
+  .tender-link:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .last-updated{font-size:11px;color:var(--text-dim);margin-left:auto}
+  .bar-consult{background:#5c0080}.bar-pmen{background:#767676}.bar-below{background:#9b0000}.bar-excluded{background:#b0b0b0}
+  .opp-card.excluded-card{opacity:0.75}
+  .awarded-stamp{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:2px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;background:#e8f5e8;color:#1a5c1a;border:1px solid #99d099;flex-shrink:0}
+  .awarded-stamp::before{content:"✓";font-size:11px}
+  .new-badge{display:inline-block;padding:2px 7px;border-radius:2px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:#fff0c0;color:#7a5800;border:1px solid #f0c040;margin-left:6px;vertical-align:middle;flex-shrink:0}
+  .src-link{display:inline-block;font-size:10px;font-weight:600;color:var(--blue);text-decoration:none;border:1px solid var(--blue-border);background:var(--blue-bg);padding:1px 6px;border-radius:2px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+  .src-link:hover{background:var(--blue);color:#fff}
+  .no-results{text-align:center;padding:60px;color:var(--text-dim);font-size:12px;display:none}
+  .intel-section{padding:32px 40px;border-top:2px solid var(--text)}
+  .intel-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-dim);margin-bottom:14px}
+  .intel-table{width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--border)}
+  .intel-table th{text-align:left;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text);padding:9px 14px;background:var(--surface2);border-bottom:2px solid var(--border-strong);border-right:1px solid var(--border)}
+  .intel-table th:last-child{border-right:none}
+  .intel-table td{padding:10px 14px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);color:var(--text-muted);vertical-align:top;line-height:1.5}
+  .intel-table td:last-child{border-right:none}
+  .intel-table tr:last-child td{border-bottom:none}
+  .intel-table td:first-child{color:var(--text);font-weight:700}
+  .intel-table tr:hover td{background:var(--surface)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:2px;font-size:10px;font-weight:700;border:1px solid;text-transform:uppercase;letter-spacing:0.04em}
+  .pill-clear{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+  .pill-watch{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+  .footer{padding:18px 40px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--text-dim);font-size:11px;background:var(--surface)}
+  @media(max-width:900px){.header,.content,.filters,.footer,.scope-bar,.intel-section{padding-left:20px;padding-right:20px}.detail-grid{grid-template-columns:1fr}.detail-section{border-right:none;border-bottom:1px solid var(--border)}.card-meta{display:none}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <h1>SHC — Tender Radar</h1>
+    <div class="subtitle">BNSSG · BSW · Gloucestershire · Somerset · All Bordering LAs &amp; Counties · Procurement Intelligence</div>
+  </div>
+  <div class="header-right">
+    <div class="scan-date">Last scan: 6 Jun 2026</div>
+    <div style="margin-top:3px;font-size:11px;color:var(--text-muted)">Enhanced Framework v1.16 · Card refresh complete · National &amp; Digital Scope</div>
+  </div>
+</div>
+
+<div class="summary-bar">
+  <div class="summary-stat"><a class="stat-link" href="#cards-container"><span class="stat-value">29</span><span class="stat-label">Reviewed this scan</span></a></div>
+  <div class="summary-stat"><a class="stat-link" href="#cards-container"><span class="stat-value" style="color:var(--blue)">5</span><span class="stat-label">Of interest</span></a></div>
+  <div class="summary-stat"><a class="stat-link" href="#section-consult"><span class="stat-value" style="color:var(--purple)">4</span><span class="stat-label">Early sight</span></a></div>
+  <div class="summary-stat"><a class="stat-link" href="#section-excluded"><span class="stat-value" style="color:#555555">22</span><span class="stat-label">Excluded</span></a></div>
+  <div class="summary-stat"><a class="stat-link" href="#section-intel"><span class="stat-value">£57m+</span><span class="stat-label">In scope of £190m+ total reviewed</span></a></div>
+  <div class="summary-stat"><a class="stat-link" href="#section-nhsbodies"><span class="stat-value">27</span><span class="stat-label">Bodies in scope</span></a></div>
+</div>
+
+<div class="scope-bar">
+  <span class="scope-label">Scanning</span>
+  <span class="scope-item">BNSSG ICB</span><span class="scope-sep">·</span>
+  <span class="scope-item">BSW ICB</span><span class="scope-sep">·</span>
+  <span class="scope-item">Gloucestershire ICB</span><span class="scope-sep">·</span>
+  <span class="scope-item">Somerset ICB</span><span class="scope-sep">·</span>
+  <span class="scope-item">Bristol City Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">North Somerset Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">South Gloucestershire Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">BaNES Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">Wiltshire Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">Somerset Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">Gloucestershire County Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">Swindon Borough Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">West of England MCA</span><span class="scope-sep">·</span>
+  <span class="scope-item">NHS England (National)</span><span class="scope-sep">·</span>
+  <span class="scope-item">NHS England South West Region</span><span class="scope-sep">·</span>
+  <span class="scope-item">NHS England Digital &amp; Transformation</span><span class="scope-sep">·</span>
+  <span class="scope-item">SCW CSU</span><span class="scope-sep">·</span>
+  <span class="scope-sep">·</span>
+  <span class="scope-item">NHS Dorset ICB</span><span class="scope-sep">·</span>
+  <span class="scope-item">Dorset Council</span><span class="scope-sep">·</span>
+  <span class="scope-item">BCP Council</span><span class="scope-sep">·</span>
+  <span class="scope-sep">·</span>
+  <span class="scope-item">SCW CSU</span><span class="scope-sep">·</span>
+  <span class="scope-item">UKHSA SW</span><span class="scope-sep">·</span>
+  <span class="scope-item">Health Innovation South West</span><span class="scope-sep">·</span>
+  <span class="scope-item">NHS SBS</span><span class="scope-sep">·</span>
+  <span class="scope-item">NHS Supply Chain</span><span class="scope-sep">·</span>
+  <span class="scope-item">NHSBT</span><span class="scope-sep">·</span>
+  <span class="scope-item">NHS Resolution</span><span class="scope-sep">·</span>
+  <span class="scope-item">Care England</span>
+</div>
+
+<div class="filters">
+  <span class="filter-label">Status</span>
+  <button class="filter-btn active" onclick="filterCards('all',this)">All</button>
+  <button class="filter-btn" onclick="filterCards('consult',this)">In scope</button>
+  <button class="filter-btn" onclick="filterCards('pmen',this)">Watch</button>
+  <button class="filter-btn" onclick="filterCards('excluded',this)">Excluded</button>
+  <span class="divider"></span>
+  <span class="filter-label">Recommendation</span>
+  <button class="filter-btn" onclick="filterCards('shape',this)">Shape</button>
+  <button class="filter-btn" onclick="filterCards('monitor',this)">Monitor</button>
+  <button class="filter-btn" onclick="filterCards('walk',this)">Walk away</button>
+</div>
+
+<div class="content" id="cards-container">
+  <div class="section-label" id="section-consult" onclick="toggleSection('body-consult', this)">In scope — active bidding opportunity <span class="section-toggle">▾</span></div>
+  <div class="section-body" id="body-consult">
+  <div class="opp-card" data-status="consult" data-rec="watch" data-added="2026-04-29" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-status-bar bar-consult"></div>
+      <div class="card-main">
+        <div class="card-id">BCC-PHN-2026</div>
+        <div class="card-title-block">
+          <div class="card-title">Public Health Nursing Services</div>
+          <div class="card-commissioner">Bristol City Council</div>
+        </div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">~£10.4m/yr</div><div class="meta-label">Annual budget</div></div>
+          <div class="meta-item"><div class="meta-value">TBC</div><div class="meta-label">Term</div></div>
+          <div class="meta-item"><span class="status-badge status-consult">Consultation</span></div>
+          <div class="meta-item"><span class="rec-badge rec-watch">Watch closely</span></div>
+        </div>
+      </div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section">
+          <div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Annual budget</span><span class="detail-val">~£10,400,000</span></div>
+          <div class="detail-row"><span class="detail-key">Contract ends</span><span class="detail-val">31 March 2028</span></div>
+          <div class="detail-row"><span class="detail-key">Current holder</span><span class="detail-val">SHC (within BNSSG ICB contract)</span></div>
+          <div class="detail-row"><span class="detail-key">Consultation</span><span class="detail-val">4 Mar – 29 Apr 2026 (closed)</span></div>
+          <div class="detail-row"><span class="detail-key">Services</span><span class="detail-val">Health Visiting, School Nursing (5–19), Family Nurse Partnership</span></div>
+          <div class="detail-row"><span class="detail-key">Change</span><span class="detail-val">BCC direct commissioning from Apr 2028</span></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Assessment</div>
+          <div class="detail-row"><span class="detail-key">Threshold met</span><span class="detail-val" style="color:var(--green)">Yes — strong (£10.4m/yr)</span></div>
+          <div class="detail-row"><span class="detail-key">SHC position</span><span class="detail-val" style="color:var(--amber)">Current provider — at risk</span></div>
+          <div class="detail-row"><span class="detail-key">Risk type</span><span class="detail-val" style="color:var(--red)">Defensive — existing income</span></div>
+          <div class="detail-section-title" style="margin-top:12px">Criteria met</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span>
+            <span class="criterion unclear">≥3yr term (TBC)</span>
+            <span class="criterion met">Lead role</span>
+            <span class="criterion met">Neighbourhood link</span>
+            <span class="criterion met">Risk to SHC if lost</span>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Market intelligence</div>
+          <div class="detail-row"><span class="detail-key">BCC rationale</span><span class="detail-val">Local control, public health focus, CYP alignment</span></div>
+          <div class="detail-row"><span class="detail-key">Likely competitors</span><span class="detail-val">CYP-specialist providers, Barnardo's, community health trusts</span></div>
+          <div class="detail-row"><span class="detail-key">SHC advantage</span><span class="detail-val">Incumbent, proven delivery, system relationships</span></div>
+          <div class="detail-row"><span class="detail-key">Next step</span><span class="detail-val" style="color:var(--amber)">ITT not yet published. BCC portal: ProContract. Likely published H2 2026.</span></div>
+        </div>
+      </div>
+      <div class="detail-notes">
+        <strong>This is a defensive priority.</strong> SHC currently delivers Public Health Nursing within the BNSSG ICB community contract. BCC is separating this into a standalone LA-commissioned contract from April 2028. Losing it means ~£10.4m annual revenue reduction and major operational disruption. Consultation closed 29 April. BCC's public health orientation means SHC must lead with its LA partnership history, not just NHS delivery. <strong>Action: arrange meeting with BCC Director of Public Health and begin bid preparation before ITT drops.</strong>
+      </div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.bristol.gov.uk/ask/find-consultation-engagement/274" target="_blank">↗ BCC Consultation Page</a>
+        <span class="last-updated">Last updated: 10 May 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="opp-card" data-status="consult" data-rec="watch" data-added="2026-05-22" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-status-bar bar-consult"></div>
+      <div class="card-main">
+        <div class="card-id">SAIS-BNSSG</div>
+        <div class="card-title-block">
+          <div class="card-title">BNSSG School Aged Immunisation Service (SAIS) — Reprocurement Watch</div>
+          <div class="card-commissioner">NHS England South West (via SCW CSU) · BNSSG</div>
+        </div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">~£3–5m/yr</div><div class="meta-label">Est. annual value</div></div>
+          <div class="meta-item"><div class="meta-value">TBC</div><div class="meta-label">Term</div></div>
+          <div class="meta-item"><span class="status-badge status-consult">Watch</span></div>
+          <div class="meta-item"><span class="rec-badge rec-watch">Defensive — SHC incumbent</span></div>
+        </div>
+      </div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section">
+          <div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">NHS England South West</span></div>
+          <div class="detail-row"><span class="detail-key">Current provider</span><span class="detail-val" style="color:var(--green);font-weight:700">SHC (Sirona School Aged Immunisation Service)</span></div>
+          <div class="detail-row"><span class="detail-key">Contact listed</span><span class="detail-val">sirona.sch-imms@nhs.net / 0300 1245515</span></div>
+          <div class="detail-row"><span class="detail-key">Est. value</span><span class="detail-val">~£3–5m/yr (based on SW region comparators)</span></div>
+          <div class="detail-row"><span class="detail-key">Procurement status</span><span class="detail-val" style="color:var(--amber)">No active notice found — reprocurement imminent</span></div>
+          <div class="detail-row"><span class="detail-key">Managed by</span><span class="detail-val">SCW CSU on behalf of NHSE SW</span></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Assessment</div>
+          <div class="detail-row"><span class="detail-key">Threshold met</span><span class="detail-val" style="color:var(--green)">Yes — est. ≥£1m/yr</span></div>
+          <div class="detail-row"><span class="detail-key">SHC position</span><span class="detail-val" style="color:var(--green)">Current provider — strong incumbent</span></div>
+          <div class="detail-row"><span class="detail-key">Risk type</span><span class="detail-val" style="color:var(--red)">Defensive — existing SHC income</span></div>
+          <div class="detail-row"><span class="detail-key">Comparator</span><span class="detail-val">Dorset SAIS (FTS-073114-2025) published Nov 2025 — BNSSG likely next</span></div>
+          <div class="detail-section-title" style="margin-top:12px">Criteria met</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span>
+            <span class="criterion met">Lead role</span>
+            <span class="criterion met">0–19 / community health scope</span>
+            <span class="criterion met">Geographic fit (BNSSG)</span>
+            <span class="criterion met">Risk to SHC if lost</span>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Market intelligence</div>
+          <div class="detail-row"><span class="detail-key">SW SAIS landscape</span><span class="detail-val">Two procurement bundles: BSW/Som/Glos/Cornwall (awarded Jan 2024, ref C165527); Dorset (PMEN Nov 2025, ref C400346)</span></div>
+          <div class="detail-row"><span class="detail-key">BNSSG gap</span><span class="detail-val">No active BNSSG SAIS procurement notice found — contract likely extended or notice pending</span></div>
+          <div class="detail-row"><span class="detail-key">BNSSG contract link</span><span class="detail-val">SAIS works closely with SHC School Nursing teams — integrated workforce</span></div>
+          <div class="detail-row"><span class="detail-key">Neighbourhood link</span><span class="detail-val">Immunisation embedded in NH team model — strategic fit growing</span></div>
+        </div>
+      </div>
+      <div class="detail-notes">
+        <strong>This is a defensive priority.</strong> SHC is the current provider of the BNSSG School Aged Immunisation Service, confirmed by NHS England's own directory listing "Sirona School Aged Immunisation Service" as the BNSSG contact.<br><br>
+        The SW region SAIS landscape is procured in geographic bundles managed by NHS England (not the ICB). The BSW/Somerset/Glos/Cornwall bundle was awarded January 2024 (ref C165527). The Dorset SAIS is now in active market engagement (FTS-073114-2025, Nov 2025). BNSSG is the only SW geography without a visible active procurement notice — suggesting either a quiet extension or an imminent PMEN/ITT.<br><br>
+        <strong>Immediate actions:</strong> (1) Confirm current BNSSG SAIS contract term and expiry date internally. (2) Monitor SCW/Atamis for any new BNSSG SAIS notice. (3) Register interest on Atamis to ensure SHC receives any market engagement notification. (4) Consider whether a joint BNSSG+Dorset bid (as per the Dorset SAIS PMEN) would be advantageous.
+      </div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.england.nhs.uk/south/our-work/stay-well/boost-your-immunity/" target="_blank">↗ NHSE SW — BNSSG SAIS listing</a>
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/073114-2025" target="_blank">↗ Dorset SAIS PMEN (comparator)</a>
+        <span class="last-updated">Last updated: 6 Jun 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="opp-card" data-status="pmen" data-rec="inscope" data-added="2026-05-22" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-status-bar bar-pmen"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-073114-2025</div>
+        <div class="card-title-block">
+          <div class="card-title">Dorset School Aged Immunisation Service (SAIS)</div>
+          <div class="card-commissioner">NHS England South West (via SCW CSU) · Dorset</div>
+        </div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£4.57m</div><div class="meta-label">Block (4yr confirmed)</div></div>
+          <div class="meta-item"><div class="meta-value">4+3 yrs</div><div class="meta-label">Term</div></div>
+          <div class="meta-item"><span class="status-badge status-pmen">ITT imminent</span></div>
+          <div class="meta-item"><span class="rec-badge rec-watch">Decide now</span></div>
+        </div>
+      </div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section">
+          <div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">NHS England SW (responsibility transfers to ICB Apr 2027)</span></div>
+          <div class="detail-row"><span class="detail-key">Current provider</span><span class="detail-val">Dorset HealthCare University NHS FT</span></div>
+          <div class="detail-row"><span class="detail-key">Current contract ends</span><span class="detail-val">31 July 2027</span></div>
+          <div class="detail-row"><span class="detail-key">New contract start</span><span class="detail-val">1 August 2027</span></div>
+          <div class="detail-row"><span class="detail-key">Block contract value</span><span class="detail-val" style="color:var(--green)">£4,574,822.98 (4yr initial term)</span></div>
+          <div class="detail-row"><span class="detail-key">Annual block avg</span><span class="detail-val">~£1,143,706/yr (plus variable + inequalities fund)</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">4 years + up to 3yr extension</span></div>
+          <div class="detail-row"><span class="detail-key">Lots</span><span class="detail-val">Single lot (whole of Dorset)</span></div>
+          <div class="detail-row"><span class="detail-key">TUPE</span><span class="detail-val">Applies</span></div>
+          <div class="detail-row"><span class="detail-key">Atamis ref</span><span class="detail-val">C445276 (briefing) / C400346 (original PMEN)</span></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Procurement timeline</div>
+          <div class="detail-row"><span class="detail-key">Market briefing</span><span class="detail-val">2 June 2026 (virtual) — passed</span></div>
+          <div class="detail-row"><span class="detail-key">ITT publication</span><span class="detail-val" style="color:var(--red)">Late June 2026 — imminent</span></div>
+          <div class="detail-row"><span class="detail-key">Tender closes</span><span class="detail-val">August 2026</span></div>
+          <div class="detail-row"><span class="detail-key">Bidder presentations</span><span class="detail-val">Sep – Oct 2026</span></div>
+          <div class="detail-row"><span class="detail-key">Contract award</span><span class="detail-val">December 2026</span></div>
+          <div class="detail-row"><span class="detail-key">Service start</span><span class="detail-val">1 August 2027</span></div>
+          <div class="detail-section-title" style="margin-top:12px">Criteria met</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m (confirmed)</span>
+            <span class="criterion met">≥3yr term (4+3yr)</span>
+            <span class="criterion met">Lead provider role</span>
+            <span class="criterion met">0–19 / community health scope</span>
+            <span class="criterion unmet">Geographic fit (Dorset — outside BNSSG)</span>
+            <span class="criterion unclear">SHC SAIS capability (to assess)</span>
+            <span class="criterion met">Expansion / credential play</span>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Market intelligence</div>
+          <div class="detail-row"><span class="detail-key">Incumbent</span><span class="detail-val">Dorset HealthCare University NHS FT (strong)</span></div>
+          <div class="detail-row"><span class="detail-key">Managed by</span><span class="detail-val">SCW CSU — same as all BNSSG NHS contracts</span></div>
+          <div class="detail-row"><span class="detail-key">Programmes</span><span class="detail-val">HPV (Yr8), Td/IPV (Yr8), MenACWY (Yr9), Flu (Rec–Yr11), MMR catch-up</span></div>
+          <div class="detail-row"><span class="detail-key">Financial model</span><span class="detail-val">Block + variable activity + Access &amp; Inequalities fund (ring-fenced for 20% most deprived postcodes)</span></div>
+          <div class="detail-row"><span class="detail-key">Route</span><span class="detail-val">PSR — competitive process</span></div>
+          <div class="detail-row"><span class="detail-key">BNSSG SAIS link</span><span class="detail-val">SHC is BNSSG SAIS incumbent — Dorset is the template for what follows</span></div>
+        </div>
+      </div>
+      <div class="detail-notes">
+        <strong>Status (6 Jun 2026):</strong> This is now an active, time-sensitive procurement. Market briefing held 2 June 2026. ITT expected late June 2026 with August close — a bid/no-bid decision is required within days of the ITT publishing.<br><br>
+        <strong>Value confirmed:</strong> Block contract £4,574,822.98 over 4 years (~£1.14m/yr block). This meets the ≥£1m threshold. Additional variable payments and a ring-fenced inequalities fund add further value. Total contract over 7 years (if extended) is materially higher.<br><br>
+        <strong>Critical strategic link:</strong> SHC is the BNSSG SAIS incumbent. The Dorset procurement uses the same commissioner (NHS England SW), same CSU (SCW), same spec and same financial model that will apply to the BNSSG SAIS reprocurement. Competing in Dorset — even unsuccessfully — builds intelligence and credibility for the BNSSG defence.<br><br>
+        <strong>Decision required now:</strong> ITT expected late June. Bidding capacity must be allocated immediately. Key questions: (1) Does SHC have SAIS clinical capability in Dorset? (2) Could a consortium with a Dorset-based partner reduce delivery risk? (3) Is this primarily a Dorset opportunity or a BNSSG intelligence play?
+      </div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/044385-2026" target="_blank">↗ FTS 044385-2026 — Market briefing</a>
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/073114-2025" target="_blank">↗ FTS 073114-2025 — Original PMEN</a>
+        <a class="tender-link" href="https://health-family.force.com/s/Welcome" target="_blank">↗ Atamis — C445276</a>
+        <span class="last-updated">Last updated: 6 Jun 2026</span>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="section-label" id="section-pmen" onclick="toggleSection('body-pmen', this)">Watch — early sight &amp; market engagement <span class="section-toggle">▾</span></div>
+  <div class="section-body" id="body-pmen">
+  <div class="opp-card" data-status="pmen" data-rec="shape" data-added="2026-04-22" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-status-bar bar-pmen"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-068390-2025</div>
+        <div class="card-title-block">
+          <div class="card-title">VCSE Structure &amp; Strategy Service</div>
+          <div class="card-commissioner">NHS BNSSG ICB · Full BNSSG (possible Gloucestershire expansion)</div>
+        </div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£360k</div><div class="meta-label">Total value</div></div>
+          <div class="meta-item"><div class="meta-value">3 yrs</div><div class="meta-label">Length</div></div>
+          <div class="meta-item"><span class="status-badge status-pmen">PMEN only</span></div>
+          <div class="meta-item"><span class="rec-badge rec-shape">Shape / negotiate</span></div>
+        </div>
+      </div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section">
+          <div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Total value</span><span class="detail-val">£360,000</span></div>
+          <div class="detail-row"><span class="detail-key">Annual value</span><span class="detail-val">£120,000</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">3 years</span></div>
+          <div class="detail-row"><span class="detail-key">Tender pub. (est.)</span><span class="detail-val">31 Mar 2026 — now 10 weeks overdue</span></div>
+          <div class="detail-row"><span class="detail-key">Atamis ref</span><span class="detail-val">C397214</span></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Assessment</div>
+          <div class="detail-row"><span class="detail-key">Threshold met</span><span class="detail-val" style="color:var(--amber)">Partial — strategic value only</span></div>
+          <div class="detail-row"><span class="detail-key">Recommendation</span><span class="detail-val" style="color:var(--blue)">Shape / negotiate</span></div>
+          <div class="detail-row"><span class="detail-key">Reputational risk</span><span class="detail-val" style="color:var(--red)">High without independent governance</span></div>
+          <div class="detail-section-title" style="margin-top:12px">Criteria met</div>
+          <div class="criteria-grid">
+            <span class="criterion unmet">Value ≥£1m</span>
+            <span class="criterion met">≥3yr term</span>
+            <span class="criterion met">Lead role</span>
+            <span class="criterion met">Neighbourhood</span>
+            <span class="criterion met">Contract leverage</span>
+            <span class="criterion unclear">Data clarity (TBC)</span>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Market intelligence</div>
+          <div class="detail-row"><span class="detail-key">Incumbent</span><span class="detail-val">BNSSG VCSE Alliance (grant-funded)</span></div>
+          <div class="detail-row"><span class="detail-key">Competitors</span><span class="detail-val">Voscur, VANS, CVS South Glos</span></div>
+          <div class="detail-row"><span class="detail-key">Independence risk</span><span class="detail-val" style="color:var(--red)">High — "provider capture" perception</span></div>
+          <div class="detail-row"><span class="detail-key">Linked contract</span><span class="detail-val">VCSE Support &amp; Deliver (BNSSG-003)</span></div>
+        </div>
+      </div>
+      <div class="detail-notes">
+        <strong>Key tension:</strong> SHC cannot credibly be both the dominant £106m/year provider AND independent VCSE convenor without robust separate governance. <strong>Red lines:</strong> VCSE sector co-design; independent advisory board with VCSE majority; commercial/alliance firewall. <strong>Strategic rationale:</strong> Walking away hands influence over BNSSG-003 to a competitor. BNSSG ICB's Population Health &amp; Strategic Commissioning Plan 2026–31 explicitly prioritises neighbourhood health and VCSE partnership.<a class="src-link" href="https://bnssghealthiertogether.org.uk/about-us/our-strategy/population-health-strategic-commissioning-plan/" target="_blank">↗ BNSSG Plan</a> New intelligence: ICB has committed £250,000/year via the Proactive Care Fund to VCSE structures and development — confirms commissioning intent even without a formal ITT.<a class="src-link" href="https://bnssghealthiertogether.org.uk/voluntary-community-and-social-enterprise-vcse/vcse-vision/" target="_blank">↗ BNSSG VCSE Vision</a>
+      </div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/068390-2025" target="_blank">↗ Find a Tender — PMEN</a>
+        <span class="last-updated">Last updated: 6 Jun 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="opp-card" data-status="pmen" data-rec="monitor" data-added="2026-04-22" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-status-bar bar-pmen"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-077782-2025</div>
+        <div class="card-title-block">
+          <div class="card-title">VCSE Support &amp; Deliver Service</div>
+          <div class="card-commissioner">NHS BNSSG ICB · Full BNSSG (possible Gloucestershire expansion)</div>
+        </div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">~£600k</div><div class="meta-label">Est. total</div></div>
+          <div class="meta-item"><div class="meta-value">3+2 yrs</div><div class="meta-label">Length</div></div>
+          <div class="meta-item"><span class="status-badge status-pmen">PMEN only</span></div>
+          <div class="meta-item"><span class="rec-badge rec-monitor">Monitor</span></div>
+        </div>
+      </div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section">
+          <div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Est. annual value</span><span class="detail-val">~£120,000 (liable to change)</span></div>
+          <div class="detail-row"><span class="detail-key">Est. total value</span><span class="detail-val">~£600,000 (3+2yr)</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">3 years + 2yr extension</span></div>
+          <div class="detail-row"><span class="detail-key">Expected start</span><span class="detail-val">Early 2026/27 FY</span></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Assessment</div>
+          <div class="detail-row"><span class="detail-key">Threshold met</span><span class="detail-val" style="color:var(--amber)">No — below £1m threshold</span></div>
+          <div class="detail-row"><span class="detail-key">Recommendation</span><span class="detail-val">Monitor — gateway to larger opportunity</span></div>
+          <div class="detail-section-title" style="margin-top:12px">Provisional criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unmet">Value ≥£1m</span>
+            <span class="criterion met">≥3yr term</span>
+            <span class="criterion met">Neighbourhood</span>
+            <span class="criterion met">Contract leverage</span>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Market intelligence</div>
+          <div class="detail-row"><span class="detail-key">Purpose</span><span class="detail-val">VCSE framework for neighbourhood delivery</span></div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val">8,000 VCSE orgs across BNSSG</span></div>
+          <div class="detail-row"><span class="detail-key">Gateway</span><span class="detail-val">Win BNSSG-001 to shape this design</span></div>
+        </div>
+      </div>
+      <div class="detail-notes">PMEN confirms estimated value of ~£120k/year (totalling ~£600k over 3+2 years) — below the £1m threshold but strategically linked to BNSSG-001. Winning BNSSG-001 positions SHC to influence this framework design. New intelligence: ICB's Proactive Care Fund commitment of £250k/year suggests the broader VCSE investment envelope is larger than PMEN values indicate — both contracts may be revised upward.</div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/077782-2025" target="_blank">↗ Find a Tender — PMEN</a>
+        <span class="last-updated">Last updated: 10 May 2026</span>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="section-label collapsed" id="section-excluded" onclick="toggleSection('body-excluded', this)">Excluded — reviewed and did not meet bidding threshold <span class="section-toggle">▾</span></div>
+  <div class="section-body collapsed" id="body-excluded">
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="submitted" data-added="2026-01-20" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-054611-2025</div>
+        <div class="card-title-block">
+          <div class="card-title">Interim Integrated Care at Home Services</div>
+          <div class="card-commissioner">NHS BNSSG ICB · South Gloucestershire, South Bristol, Weston/Worle/Villages</div>
+        </div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£4.6m</div><div class="meta-label">Total value</div></div>
+          <div class="meta-item"><div class="meta-value">2 yrs</div><div class="meta-label">Length</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Not awarded — closed</span></div>
+        </div>
+      </div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section">
+          <div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Total value</span><span class="detail-val">£4,600,000</span></div>
+          <div class="detail-row"><span class="detail-key">Annual average</span><span class="detail-val">£2,300,000</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">2 years</span></div>
+          <div class="detail-row"><span class="detail-key">Expected start</span><span class="detail-val">Dec 2025 — now 6+ months overdue</span></div>
+          <div class="detail-row"><span class="detail-key">ITT deadline</span><span class="detail-val">8 Oct 2025 (passed)</span></div>
+          <div class="detail-row"><span class="detail-key">Updated notice</span><span class="detail-val">FTS 005019-2026 (Jan 2026)</span></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Assessment</div>
+          <div class="detail-row"><span class="detail-key">Threshold met</span><span class="detail-val" style="color:var(--green)">Yes (6/7 criteria)</span></div>
+          <div class="detail-row"><span class="detail-key">Strategic fit</span><span class="detail-val" style="color:var(--green)">High</span></div>
+          <div class="detail-row"><span class="detail-key">Bid feedback</span><span class="detail-val" style="color:var(--amber)">Strong — ICB internal politics stalling award</span></div>
+          <div class="detail-row"><span class="detail-key">Neighbourhood link</span><span class="detail-val">Wave 1 pilot — SNP/MNP model</span></div>
+          <div class="detail-section-title" style="margin-top:12px">Criteria met</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span>
+            <span class="criterion met">Lead role</span>
+            <span class="criterion met">Neighbourhood</span>
+            <span class="criterion met">Contract leverage</span>
+            <span class="criterion met">Risk displacement</span>
+            <span class="criterion unmet">Mobilisation clarity</span>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Market intelligence</div>
+          <div class="detail-row"><span class="detail-key">Incumbent</span><span class="detail-val">None (new service)</span></div>
+          <div class="detail-row"><span class="detail-key">Bid status</span><span class="detail-val">Submitted Oct 2025</span></div>
+          <div class="detail-row"><span class="detail-key">Award status</span><span class="detail-val" style="color:var(--red)">Still not awarded as of Jun 2026 — 6+ months past expected start</span></div>
+          <div class="detail-row"><span class="detail-key">Second notice</span><span class="detail-val">FTS 005019-2026 published Jan 2026 (notice for changes — not award)</span></div>
+        </div>
+      </div>
+      <div class="detail-notes">
+        BNSSG's neighbourhood health pilot across three wave 1 localities. SHC has GP list access and operates across all three geographies. SHC bid submitted October 2025; assessed as strong. No award notice published as of June 2026 — now 6 months past the expected December 2025 start. The procurement has effectively lapsed: the 2-year term, if awarded now, would run only to mid-2028. The ICB is expected to roll the neighbourhood health model into the broader SNP/MNP commissioning framework from 2027–28 without a separate IC@H contract. <strong>Strategic note:</strong> whoever built neighbourhood health capability during this period gains positioning advantage for the SNP/MNP procurement. SHC should document its bid and readiness as evidence for that future competition.
+      </div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/054611-2025" target="_blank">↗ FTS 054611-2025 (ITT)</a>
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/005019-2026" target="_blank">↗ FTS 005019-2026 (Changes)</a>
+        <span class="last-updated">Last updated: 6 Jun 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-04-23" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-031986-2026</div>
+        <div class="card-title-block"><div class="card-title">Community Health Clinics &amp; Health Events — Inner City &amp; East Bristol</div><div class="card-commissioner">NHS BNSSG ICB · Inner City &amp; East Bristol</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£522k</div><div class="meta-label">Max (5yr)</div></div>
+          <div class="meta-item"><div class="meta-value">3+2 yrs</div><div class="meta-label">Length</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-walk">Walk away</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Annual average</span><span class="detail-val">~£98,000</span></div>
+          <div class="detail-row"><span class="detail-key">Max (5yr)</span><span class="detail-val">£521,510</span></div>
+          <div class="detail-row"><span class="detail-key">Start</span><span class="detail-val">1 September 2026</span></div>
+          <div class="detail-row"><span class="detail-key">Deadline</span><span class="detail-val">30 April 2026 (passed)</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Assessment</div>
+          <div class="detail-row"><span class="detail-key">Threshold met</span><span class="detail-val" style="color:var(--red)">No (2/7 criteria)</span></div>
+          <div class="detail-row"><span class="detail-key">Recommendation</span><span class="detail-val" style="color:var(--red)">Walk away</span></div>
+          <div class="detail-section-title" style="margin-top:12px">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unmet">Value ≥£1m</span><span class="criterion met">≥3yr term</span>
+            <span class="criterion unmet">Lead role</span><span class="criterion met">Neighbourhood link</span><span class="criterion unmet">Contract leverage</span>
+          </div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Walk away rationale</div>
+          <div class="detail-row"><span class="detail-key">Annual value</span><span class="detail-val">~£98k — below threshold</span></div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val">Single locality only</span></div>
+          <div class="detail-row"><span class="detail-key">Deadline</span><span class="detail-val">Passed</span></div>
+        </div>
+      </div>
+      <div class="detail-notes">Does not meet minimum 3 alerting criteria. ~£98k/year well below threshold. Single locality scope. Submission deadline passed.</div>
+      <div class="detail-links"><a class="tender-link" href="https://bidstats.uk/tenders/2026/W15/868090287" target="_blank">↗ BidStats — FTS 031986-2026</a><span class="last-updated">Last updated: 10 May 2026</span></div>
+    </div>
+  </div>
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-04-30" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-029249-2025</div>
+        <div class="card-title-block"><div class="card-title">Individual Placement and Support Service</div><div class="card-commissioner">NHS BSW ICB</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£1.19m/yr</div><div class="meta-label">Annual value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+          <div class="meta-item"><span class="awarded-stamp">Awarded</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Annual value</span><span class="detail-val">£1,186,995</span></div>
+          <div class="detail-row"><span class="detail-key">Awarded</span><span class="detail-val">1 April 2026</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">3 years + 2×1yr extensions</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Employment support — mental health conditions</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--red)">Outside SHC clinical delivery model</span></div>
+          <div class="detail-row"><span class="detail-key">Geography</span><span class="detail-val">BSW — outside BNSSG footprint</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span><span class="criterion met">≥3yr term</span>
+            <span class="criterion unmet">Neighbourhood scope</span><span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Geographic fit</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">IPS is a specialist mental health employment intervention outside SHC's community health scope. BSW geography. Already awarded.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/029249-2025" target="_blank">↗ Find a Tender</a><span class="last-updated">Reviewed: 30 Apr 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-04-30" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-014484-2026</div>
+        <div class="card-title-block"><div class="card-title">Place of Calm Service (BaNES)</div><div class="card-commissioner">NHS BSW ICB</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">~£200k</div><div class="meta-label">Annual value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Below threshold</span></div>
+          <div class="meta-item"><span class="awarded-stamp">Awarded</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Annual value</span><span class="detail-val">~£200,000</span></div>
+          <div class="detail-row"><span class="detail-key">Awarded</span><span class="detail-val">1 April 2026</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">2 years (Apr 2026 – Mar 2028)</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Mental health crisis drop-in</span></div>
+          <div class="detail-row"><span class="detail-key">Value</span><span class="detail-val" style="color:var(--red)">Well below £1m threshold</span></div>
+          <div class="detail-row"><span class="detail-key">Award</span><span class="detail-val">Direct Award C to Bath Mind (incumbent)</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unmet">Value ≥£1m</span><span class="criterion unmet">≥3yr term</span>
+            <span class="criterion unmet">Geographic fit</span><span class="criterion unmet">SHC capability fit</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">Mental health crisis drop-in — below value and term thresholds, outside geography, outside SHC clinical scope. Already awarded.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/014484-2026" target="_blank">↗ Find a Tender</a><span class="last-updated">Reviewed: 30 Apr 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-04-30" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-001566-2026</div>
+        <div class="card-title-block"><div class="card-title">Local Vaccination Outreach Programme — Glos &amp; Somerset lots</div><div class="card-commissioner">NHS England SW Region</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">~£168k/yr</div><div class="meta-label">Per lot</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Below threshold</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Glos lot/yr</span><span class="detail-val">£167,831</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">3+1yr, start Sep 2026</span></div>
+          <div class="detail-row"><span class="detail-key">ITT deadline</span><span class="detail-val">12 Feb 2026 (passed)</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Value</span><span class="detail-val" style="color:var(--red)">Well below £1m threshold</span></div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val">Specialist vaccination outreach</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unmet">Value ≥£1m</span><span class="criterion met">≥3yr term</span>
+            <span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Deadline viable</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">Both lots well below £1m threshold. Specialist vaccination delivery outside SHC's core competency. Deadline passed February 2026.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/001566-2026" target="_blank">↗ Find a Tender</a><span class="last-updated">Reviewed: 30 Apr 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-04-30" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-059790-2025</div>
+        <div class="card-title-block"><div class="card-title">Intermediate Minor Oral Surgery (IMOS) — 6-month extension</div><div class="card-commissioner">NHS BNSSG ICB</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£286k</div><div class="meta-label">Extension value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Value</span><span class="detail-val">£286,079 (6-month extension)</span></div>
+          <div class="detail-row"><span class="detail-key">Period</span><span class="detail-val">1 Apr – 30 Sep 2026</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Intermediate oral surgery (dental)</span></div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val" style="color:var(--red)">Entirely outside SHC scope</span></div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">Contract modification only</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unmet">Value ≥£1m</span><span class="criterion unmet">≥3yr term</span>
+            <span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Open competition</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">Dental intermediate oral surgery — entirely outside SHC's registered clinical scope. Contract modification only, not open competition.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/059790-2025" target="_blank">↗ Find a Tender</a><span class="last-updated">Reviewed: 30 Apr 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-04-30" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-002790-2025</div>
+        <div class="card-title-block"><div class="card-title">Alternative Provider Medical Services (APMS) — Graham Road / Horizon</div><div class="card-commissioner">NHS BNSSG ICB</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£51m</div><div class="meta-label">Total (15yr)</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+          <div class="meta-item"><span class="awarded-stamp">Awarded</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Total value</span><span class="detail-val">£51,000,000 (excl. VAT)</span></div>
+          <div class="detail-row"><span class="detail-key">Awarded</span><span class="detail-val">December 2025</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">15 years from Dec 2025</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Primary medical services (GP contract)</span></div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val" style="color:var(--red)">Requires APMS registration — not SHC's model</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span><span class="criterion met">≥3yr term</span>
+            <span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Open competition</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">Primary medical services requiring APMS registration. Already awarded December 2025. Noted for completeness.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/002790-2025" target="_blank">↗ Find a Tender</a><span class="last-updated">Reviewed: 30 Apr 2026</span></div>
+    </div>
+  </div>
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-04-30" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-070210-2025</div>
+        <div class="card-title-block"><div class="card-title">Gloucestershire Equipment Loans Service (GELS) — Pre-market engagement</div><div class="card-commissioner">Gloucestershire County Council</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">TBC</div><div class="meta-label">Value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">In-house likely</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">Pre-market engagement only</span></div>
+          <div class="detail-row"><span class="detail-key">Service</span><span class="detail-val">Community equipment loans (in-house)</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Procurement intent</span><span class="detail-val" style="color:var(--amber)">No outsourcing confirmed</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val">Equipment logistics — not SHC's core model</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unclear">Value (TBC)</span><span class="criterion unclear">Term (TBC)</span>
+            <span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Outsourcing confirmed</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">GCC reviewing community equipment sourcing but has not confirmed outsourcing. Monitor in case GCC decides to go to market.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/070210-2025" target="_blank">↗ Find a Tender</a><span class="last-updated">Reviewed: 30 Apr 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-01" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">CE-MAY-2026</div>
+        <div class="card-title-block"><div class="card-title">ASC Provider Support &amp; Engagement Contract</div><div class="card-commissioner">Gloucestershire County Council</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">TBC</div><div class="meta-label">Value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Monitor</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">Active tender (May 2026)</span></div>
+          <div class="detail-row"><span class="detail-key">Value/term</span><span class="detail-val">Not yet published</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val">ASC provider support — market development</span></div>
+          <div class="detail-row"><span class="detail-key">Geography</span><span class="detail-val">Gloucestershire — border only</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unclear">Value ≥£1m (TBC)</span><span class="criterion unclear">≥3yr term (TBC)</span>
+            <span class="criterion unmet">Geographic fit</span><span class="criterion unclear">SHC scope fit (TBC)</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">Monitor for ITT publication and value confirmation. LGR outcome may affect GCC commissioning structure.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.careengland.org.uk/tender-opportunities/" target="_blank">↗ Care England</a><span class="last-updated">Reviewed: 1 May 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-05" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">CE-MAY-2026</div>
+        <div class="card-title-block"><div class="card-title">SENDIASS 2026 — SEND Information, Advice &amp; Support</div><div class="card-commissioner">Bristol City Council</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">TBC</div><div class="meta-label">Value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">Active tender (May 2026)</span></div>
+          <div class="detail-row"><span class="detail-key">Value/term</span><span class="detail-val">Not yet published</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">SEND information, advice &amp; support</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--red)">Specialist SEND advocacy — outside SHC clinical model</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unclear">Value ≥£1m (TBC)</span><span class="criterion unclear">≥3yr term (TBC)</span>
+            <span class="criterion met">Geographic fit</span><span class="criterion unmet">SHC capability fit</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">SENDIASS is a statutory LA service for children/young people with SEND — delivered by specialist advocacy organisations, not community health providers. Outside SHC's scope.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.careengland.org.uk/tender-opportunities/" target="_blank">↗ Care England</a><span class="last-updated">Reviewed: 5 May 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-05" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-061082-2025</div>
+        <div class="card-title-block"><div class="card-title">Falls Prevention Strength &amp; Balance Classes — Bristol &amp; South Gloucestershire</div><div class="card-commissioner">NHS BNSSG ICB</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">~£200k/yr</div><div class="meta-label">Combined lots</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-walk">Walk away</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">ITT published Sep 2025 (FTS 061082-2025)</span></div>
+          <div class="detail-row"><span class="detail-key">Geography</span><span class="detail-val">2 lots: Lot 1 Bristol, Lot 2 South Gloucestershire</span></div>
+          <div class="detail-row"><span class="detail-key">Lot 1 (Bristol, 3yr)</span><span class="detail-val">£451,755 max (incl. VAT)</span></div>
+          <div class="detail-row"><span class="detail-key">Lot 2 (S. Glos, 3yr)</span><span class="detail-val">£148,425 max (incl. VAT)</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">3 years + 2yr extension option</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded (provisional)</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Falls prevention exercise classes</span></div>
+          <div class="detail-row"><span class="detail-key">Confirmed value</span><span class="detail-val" style="color:var(--red)">~£200k/yr combined — below £1m threshold</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--red)">Exercise/leisure delivery — outside SHC clinical model</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unclear">Value ≥£1m (TBC)</span><span class="criterion unclear">≥3yr term (TBC)</span>
+            <span class="criterion met">Geographic fit</span><span class="criterion met">Neighbourhood/prevention link</span>
+            <span class="criterion unclear">SHC capability fit (TBC)</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">ITT now confirmed with values: Lot 1 Bristol £451,755 (3yr), Lot 2 South Glos £148,425 (3yr) — combined ~£200k/year. Well below £1m threshold. Service is strength and balance exercise classes, typically delivered by leisure trusts and VCSE orgs rather than NHS community health providers. Walk away.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.careengland.org.uk/tender-opportunities/" target="_blank">↗ Care England</a><span class="last-updated">Reviewed: 5 May 2026</span></div>
+    </div>
+  </div>
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-06" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">NIHR-CVD-2026</div>
+        <div class="card-title-block"><div class="card-title">NIHR Cardiovascular Research Consortium — University of Bristol / BNSSG ICB</div><div class="card-commissioner">NIHR / University of Bristol / NHS BNSSG ICB</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£50m</div><div class="meta-label">Consortium total</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Research — not procurement</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Total value</span><span class="detail-val">£50,000,000 (NIHR consortium)</span></div>
+          <div class="detail-row"><span class="detail-key">Focus</span><span class="detail-val">Cardiovascular disease detection &amp; prevention</span></div>
+          <div class="detail-row"><span class="detail-key">Start</span><span class="detail-val">Autumn 2026</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Type</span><span class="detail-val">NIHR research grant — not a procurement</span></div>
+          <div class="detail-row"><span class="detail-key">Route</span><span class="detail-val" style="color:var(--red)">No open tender — academic consortium</span></div>
+          <div class="detail-row"><span class="detail-key">SHC relevance</span><span class="detail-val" style="color:var(--amber)">Watch for sub-contracting autumn 2026</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span><span class="criterion unmet">Open competition</span>
+            <span class="criterion unmet">SHC delivery scope</span><span class="criterion met">Geographic fit</span>
+            <span class="criterion unclear">Sub-contract opportunity (TBC)</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">NIHR research consortium on cardiovascular disease inequalities. Not a service procurement. BNSSG ICB is named as a partner. Monitor for community-based delivery sub-contracts as projects begin autumn 2026.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.bristol.ac.uk/news/2026/march/bristol-part-of-new-50m-consortium-tackling-one-of-uks-biggest-killers.html" target="_blank">↗ University of Bristol announcement</a><span class="last-updated">Reviewed: 6 May 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-08" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-038534-2025</div>
+        <div class="card-title-block"><div class="card-title">Childcare Development &amp; Sustainability Service</div><div class="card-commissioner">Bristol City Council</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£1.06m</div><div class="meta-label">Total value</div></div>
+          <div class="meta-item"><div class="meta-value">2+2 yrs</div><div class="meta-label">Length</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Total value</span><span class="detail-val">£1,062,500 (excl. VAT)</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">Jan 2026 – Mar 2028, ext to Mar 2030</span></div>
+          <div class="detail-row"><span class="detail-key">Notice ref</span><span class="detail-val">FTS 038534-2025</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Childcare market development — Childcare Act 2006</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--red)">Childcare sufficiency — outside SHC clinical scope</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span><span class="criterion met">≥3yr term</span>
+            <span class="criterion met">Geographic fit</span><span class="criterion unmet">SHC capability fit</span>
+            <span class="criterion unmet">Community health scope</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">BCC's statutory duty under the Childcare Act 2006. Childcare market development — not clinical community health. Meets value and term thresholds but fails capability and scope criteria.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/038534-2025" target="_blank">↗ Find a Tender — PMEN</a><span class="last-updated">Reviewed: 8 May 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-13" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-018861-2025</div>
+        <div class="card-title-block"><div class="card-title">Planned Outpatients Non-Emergency Patient Transport Services (NEPTS)</div><div class="card-commissioner">NHS BNSSG ICB</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£5.48m/yr</div><div class="meta-label">Annual budget</div></div>
+          <div class="meta-item"><div class="meta-value">5+2 yrs</div><div class="meta-label">Length</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-walk">Walk away</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Annual budget</span><span class="detail-val">£5,483,663</span></div>
+          <div class="detail-row"><span class="detail-key">Total value (5yr)</span><span class="detail-val">£27,418,315</span></div>
+          <div class="detail-row"><span class="detail-key">Total value (7yr)</span><span class="detail-val">£38,385,641</span></div>
+          <div class="detail-row"><span class="detail-key">Contract start</span><span class="detail-val">1 April 2026</span></div>
+          <div class="detail-row"><span class="detail-key">Notice</span><span class="detail-val">FTS 018861-2025</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Patient transport — logistics/fleet operations</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--red)">Outside SHC clinical delivery model</span></div>
+          <div class="detail-row"><span class="detail-key">Capability gap</span><span class="detail-val" style="color:var(--red)">Requires fleet, DVSA compliance, logistics infrastructure</span></div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">Active — commenced 1 Apr 2026</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span><span class="criterion met">≥3yr term</span>
+            <span class="criterion met">Geographic fit (BNSSG)</span>
+            <span class="criterion unmet">SHC capability fit</span>
+            <span class="criterion unmet">Neighbourhood/community health scope</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">High-value contract but transport/logistics delivery requiring fleet management, vehicle procurement and DVSA regulatory compliance. No competitive advantage or existing capability for SHC. Meets value and term thresholds but fails on scope and capability — classic walk away despite headline number.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/018861-2025" target="_blank">↗ Find a Tender</a><span class="last-updated">Reviewed: 13 May 2026</span></div>
+    </div>
+  </div>
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-19" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-036586-2025</div>
+        <div class="card-title-block"><div class="card-title">Care (Education) &amp; Treatment Reviews — South West ICBs (Lot 1)</div><div class="card-commissioner">NHS BSW ICB (host) on behalf of SW ICBs incl. BNSSG</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£819k</div><div class="meta-label">SW lot (5yr max)</div></div>
+          <div class="meta-item"><div class="meta-value">3+2 yrs</div><div class="meta-label">Length</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+          <div class="meta-item"><span class="awarded-stamp">Awarded</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">SW lot max value</span><span class="detail-val">£819,467 (5yr incl. ext)</span></div>
+          <div class="detail-row"><span class="detail-key">Awarded</span><span class="detail-val">1 April 2026</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">3 years + 2yr option (Apr 2026 – Mar 2031)</span></div>
+          <div class="detail-row"><span class="detail-key">Commissioners</span><span class="detail-val">13 SW ICBs incl. BNSSG (hosted by BSW via SCW)</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Independent reviews for people with LD/autism at risk of/in hospital</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--red)">Specialist LD/autism advocacy — outside SHC primary scope</span></div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">Awarded April 2026</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unmet">Value ≥£1m</span><span class="criterion met">≥3yr term</span>
+            <span class="criterion met">Geographic fit (SW region)</span>
+            <span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Community health scope</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">C(E)TRs are statutory independent reviews for people with learning disabilities or autism at risk of or in hospital. Specialist advocacy/clinical review service — delivered by specialist LD/autism organisations. BNSSG ICB is a co-commissioner but this is not a community health delivery contract. Already awarded April 2026.</div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/036586-2025" target="_blank">↗ FTS 036586-2025 (ITT)</a>
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/085598-2025" target="_blank">↗ FTS 085598-2025 (Award)</a>
+        <span class="last-updated">Reviewed: 19 May 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-22" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-059419-DHSC</div>
+        <div class="card-title-block"><div class="card-title">DHSC: Local Authority Public Health Peer Review &amp; External Support</div><div class="card-commissioner">Department of Health &amp; Social Care (National)</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">TBC</div><div class="meta-label">Value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">DHSC (national)</span></div>
+          <div class="detail-row"><span class="detail-key">Start</span><span class="detail-val">2026/27 onwards</span></div>
+          <div class="detail-row"><span class="detail-key">Context</span><span class="detail-val">Replacement for existing LA public health peer review support; promotes better ROI from £4bn+ LA Public Health Grant</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Consultancy/peer review support for LAs — not service delivery</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--red)">National consultancy/advisory — outside SHC delivery model</span></div>
+          <div class="detail-row"><span class="detail-key">Relevance</span><span class="detail-val" style="color:var(--amber)">Context: £4bn LA PH Grant landscape directly relevant to BCC-001</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unclear">Value (TBC)</span><span class="criterion unmet">SHC delivery scope</span>
+            <span class="criterion unmet">Geographic fit (national)</span><span class="criterion unmet">Community health delivery</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">DHSC procurement for consultancy/peer review support to help LAs maximise return from £4bn+ Public Health Grant. Not a service delivery contract — outside SHC's model. Flagged because the £4bn LA Public Health Grant landscape is the commissioning context for BCC-001 (Public Health Nursing).</div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/procurement/ocds-h6vhtk-059419" target="_blank">↗ Find a Tender</a>
+        <span class="last-updated">Reviewed: 22 May 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-22" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-001517-2024</div>
+        <div class="card-title-block"><div class="card-title">SAIS — BSW, Somerset, Cornwall &amp; Gloucestershire (SW bundle)</div><div class="card-commissioner">NHS England South West · ref C165527</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">Multi-lot</div><div class="meta-label">Structure</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Awarded — wrong geo</span></div>
+          <div class="meta-item"><span class="awarded-stamp">Awarded</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Award published</span><span class="detail-val">16 January 2024</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">5 years from Aug 2024 + 2yr option</span></div>
+          <div class="detail-row"><span class="detail-key">Lots</span><span class="detail-val">BSW, Somerset, Cornwall, Gloucestershire</span></div>
+          <div class="detail-row"><span class="detail-key">Note</span><span class="detail-val">BNSSG SAIS is a separate contract — SHC is the incumbent</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">Already awarded — SHC not involved in this bundle</span></div>
+          <div class="detail-row"><span class="detail-key">Geography</span><span class="detail-val">BSW/Som/Cornwall/Glos — SHC not incumbent here</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--amber)">Adjacent but outside SHC's footprint</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Strategic note</div>
+          <div class="detail-row"><span class="detail-key">Relevance</span><span class="detail-val">Comparator for BNSSG SAIS reprocurement — same commissioner (NHSE SW), same CSU (SCW), same spec</span></div>
+        </div>
+      </div>
+      <div class="detail-notes">The SW region SAIS bundle covering BSW, Somerset, Cornwall and Gloucestershire was awarded January 2024. SHC is not the incumbent in any of these areas. Noted as market intelligence — the terms, value and approach of this bundle will inform any BNSSG SAIS reprocurement.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/001517-2024" target="_blank">↗ FTS 001517-2024</a><span class="last-updated">Reviewed: 22 May 2026</span></div>
+    </div>
+  </div>
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-22" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-012658-2024</div>
+        <div class="card-title-block"><div class="card-title">Gloucestershire Health &amp; Social Care Frameworks 2024 Onwards</div><div class="card-commissioner">Gloucestershire County Council (joint with Gloucestershire ICB)</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">Framework</div><div class="meta-label">Type</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Published</span><span class="detail-val">18 April 2024</span></div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">GCC jointly with Gloucestershire ICB</span></div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Community-based care and support packages (call-off framework)</span></div>
+          <div class="detail-row"><span class="detail-key">Ref</span><span class="detail-val">DN675709</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val">Domiciliary/care package delivery — not community health</span></div>
+          <div class="detail-row"><span class="detail-key">Geography</span><span class="detail-val">Gloucestershire — border only</span></div>
+          <div class="detail-row"><span class="detail-key">Relevance</span><span class="detail-val" style="color:var(--amber)">Watch — GCC/Glos ICB joint commissioning model useful intelligence for BNSSG ICB merger</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unclear">Value (framework — TBC)</span>
+            <span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Geographic fit (primary)</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">Jointly commissioned community care framework by GCC and Gloucestershire ICB. Domiciliary/care package delivery — outside SHC's primary model. Noted as intelligence: the GCC/Glos ICB joint commissioning approach will likely be a template for post-merger BNSSG/Glos ICB commissioning from 2027.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/012658-2024" target="_blank">↗ FTS 012658-2024</a><span class="last-updated">Reviewed: 22 May 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-22" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-022317-2025</div>
+        <div class="card-title-block"><div class="card-title">Reablement Service (Intermediate Care — Pathway 1) — Somerset</div><div class="card-commissioner">Somerset Council</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">TBC</div><div class="meta-label">Value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong geo / scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Published</span><span class="detail-val">16 May 2025</span></div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">Somerset Council</span></div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Discharge to Assess (D2A) reablement — Pathway 1</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Geography</span><span class="detail-val">Somerset — not SHC's primary footprint</span></div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val" style="color:var(--amber)">Adjacent — reablement/intermediate care is SHC-adjacent but Somerset-based</span></div>
+          <div class="detail-row"><span class="detail-key">Decision</span><span class="detail-val">Walk away — geography and capability stretch</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unclear">Value (TBC)</span>
+            <span class="criterion unmet">Geographic fit (Somerset)</span><span class="criterion met">Service model fit</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">Somerset Council Reablement (Intermediate Care Pathway 1 — Discharge to Assess). Service model is directly adjacent to SHC's intermediate care work but Somerset geography is outside realistic delivery reach without significant expansion. Walk away.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/022317-2025" target="_blank">↗ FTS 022317-2025</a><span class="last-updated">Reviewed: 22 May 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-22" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-020665-2025</div>
+        <div class="card-title-block"><div class="card-title">BNSSG Targeted Support — BCF Support Programme</div><div class="card-commissioner">Local Government Association (BCF) · BNSSG</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">Consultancy</div><div class="meta-label">Type</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Published</span><span class="detail-val">12 May 2025</span></div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">LGA (BCF Support Programme)</span></div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Consultancy support — reducing emergency admissions, discharge delays, care home admissions in BNSSG</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val">Consultancy/advisory — not service delivery</span></div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">LGA — not ICB or LA direct</span></div>
+          <div class="detail-row"><span class="detail-key">Relevance</span><span class="detail-val" style="color:var(--amber)">BCF priorities align with SHC's system role</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion unmet">Service delivery scope</span>
+            <span class="criterion met">Geographic fit (BNSSG)</span><span class="criterion met">Neighbourhood/integration link</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">LGA BCF Support Programme commissioning targeted consultancy support for BNSSG system on reducing emergency admissions and discharge delays. Not a service delivery contract — consultancy/advisory scope outside SHC's model. However, BCF metrics (admissions, discharge, care home use) are SHC's primary outcome territory. Noted for intelligence.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/020665-2025" target="_blank">↗ FTS 020665-2025</a><span class="last-updated">Reviewed: 22 May 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-05-22" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-042506-2025</div>
+        <div class="card-title-block"><div class="card-title">Tier 3 Weight Management Service — BNSSG</div><div class="card-commissioner">NHS BNSSG ICB</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">TBC</div><div class="meta-label">Value</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Ref</span><span class="detail-val">BNSSG_C369779_OVIVA-2025_2026 (FTS 042506-2025)</span></div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">NHS BNSSG ICB</span></div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Tier 3 non-surgical weight management — severe/complex obesity</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Scope</span><span class="detail-val">Specialist clinical weight management — outside SHC's core offer</span></div>
+          <div class="detail-row"><span class="detail-key">Typical provider</span><span class="detail-val">Specialist clinical services (e.g. Oviva, Healthier Weight)</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Geographic fit (BNSSG)</span>
+            <span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Community health scope</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">Consultant-led Tier 3 multi-disciplinary weight management service for adults with severe/complex obesity. Specialist clinical programme outside SHC's community health delivery model. BNSSG geography — noted for completeness only.</div>
+      <div class="detail-links"><a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/042506-2025" target="_blank">↗ FTS 042506-2025</a><span class="last-updated">Reviewed: 22 May 2026</span></div>
+    </div>
+  </div>
+
+  <div class="opp-card excluded-card" data-status="excluded" data-rec="excluded" data-added="2026-06-06" onclick="toggleCard(this)">
+    <div class="card-header"><div class="card-status-bar bar-excluded"></div>
+      <div class="card-main">
+        <div class="card-id">FTS-031263-2024</div>
+        <div class="card-title-block"><div class="card-title">BNSSG Sexual &amp; Reproductive Health Clinical Services</div><div class="card-commissioner">Bristol City Council (on behalf of BNSSG councils)</div></div>
+        <div class="card-meta">
+          <div class="meta-item"><div class="meta-value">£30.8m</div><div class="meta-label">7yr value (est.)</div></div>
+          <div class="meta-item"><div class="meta-value">7+3 yrs</div><div class="meta-label">Length</div></div>
+          <div class="meta-item"><span class="status-badge status-excluded">Excluded</span></div>
+          <div class="meta-item"><span class="rec-badge rec-excluded">Wrong scope</span></div>
+        </div>
+      </div><div class="chevron">▾</div>
+    </div>
+    <div class="card-detail">
+      <div class="detail-grid">
+        <div class="detail-section"><div class="detail-section-title">Contract details</div>
+          <div class="detail-row"><span class="detail-key">Est. total value</span><span class="detail-val">~£30,800,000 (7yr) — being finalised</span></div>
+          <div class="detail-row"><span class="detail-key">Term</span><span class="detail-val">7 years + 3yr extension option</span></div>
+          <div class="detail-row"><span class="detail-key">Commissioner</span><span class="detail-val">BCC on behalf of BNSSG councils (Bristol, N. Somerset, S. Glos)</span></div>
+          <div class="detail-row"><span class="detail-key">Route</span><span class="detail-val">PSR — Most Suitable Provider (non-competition)</span></div>
+          <div class="detail-row"><span class="detail-key">Notice</span><span class="detail-val">FTS 031263-2024 (Sep 2024)</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Why excluded</div>
+          <div class="detail-row"><span class="detail-key">Service type</span><span class="detail-val">Clinical sexual and reproductive health services</span></div>
+          <div class="detail-row"><span class="detail-key">Scope fit</span><span class="detail-val" style="color:var(--red)">Specialist SRH clinical — outside SHC's primary clinical scope</span></div>
+          <div class="detail-row"><span class="detail-key">Route</span><span class="detail-val">PSR Most Suitable Provider — no open competition</span></div>
+          <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">In PSR process — not openly competitive</span></div>
+        </div>
+        <div class="detail-section"><div class="detail-section-title">Criteria</div>
+          <div class="criteria-grid">
+            <span class="criterion met">Value ≥£1m</span><span class="criterion met">≥3yr term</span>
+            <span class="criterion met">Geographic fit (BNSSG)</span>
+            <span class="criterion unmet">SHC capability fit</span><span class="criterion unmet">Open competition</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">High-value BNSSG contract (£30.8m over 7 years) for integrated sexual and reproductive health services, commissioned jointly by BCC on behalf of all three BNSSG councils. Procured via PSR Most Suitable Provider route — meaning it is not an open competitive tender. Specialist SRH clinical scope is outside SHC's primary community health model. Noted for completeness as a significant BNSSG procurement.</div>
+      <div class="detail-links">
+        <a class="tender-link" href="https://www.find-tender.service.gov.uk/Notice/031263-2024" target="_blank">↗ FTS 031263-2024</a>
+        <span class="last-updated">Reviewed: 6 Jun 2026</span>
+      </div>
+    </div>
+  </div>
+
+  </div>
+</div>
+
+<div class="no-results" id="no-results">No opportunities match this filter.</div>
+<div class="intel-section" id="section-intel">
+  <div class="intel-title">Border geography — scan intelligence (6 Jun 2026)</div>
+  <table class="intel-table">
+    <thead>
+      <tr>
+        <th style="width:18%">Authority</th>
+        <th style="width:14%">Borders with</th>
+        <th style="width:9%">Status</th>
+        <th>Key findings / watch items</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>NHS Gloucestershire ICB</td><td>South Gloucestershire</td><td><span class="pill pill-clear">Clear</span></td><td>No new active community health tenders meeting threshold. Gloucestershire Health &amp; Social Care Framework 2024 (FTS-012658-2024) jointly commissioned by GCC and Glos ICB — useful model for post-merger BNSSG/Glos commissioning. Joint Population Health &amp; Strategic Commissioning Plan with BNSSG published Mar 2026 — single plan from 2027 confirms merger trajectory.<a class="src-link" href="https://bnssghealthiertogether.org.uk/about-us/our-strategy/population-health-strategic-commissioning-plan/" target="_blank">↗ BNSSG Plan</a> BNSSG-001 VCSE PMEN explicitly references Gloucestershire expansion.<a class="src-link" href="https://www.find-tender.service.gov.uk/Notice/068390-2025" target="_blank">↗ PMEN</a> Gloucestershire LGR consultation closed Mar 2026.<a class="src-link" href="https://www.gov.uk/government/consultations/local-government-reorganisation-in-gloucestershire/proposals-for-local-government-reorganisation-in-gloucestershire" target="_blank">↗ GOV.UK</a></td></tr>
+      <tr><td>Gloucestershire County Council</td><td>South Gloucestershire</td><td><span class="pill pill-watch">Watch</span></td><td>Residential/nursing care MSA awarded Feb 2026 (14yr, outside SHC scope).<a class="src-link" href="https://www.find-tender.service.gov.uk/Notice/015920-2025" target="_blank">↗ FTS</a> ASC Provider Support &amp; Engagement Contract active (Care England, May 2026) — monitor.<a class="src-link" href="https://www.careengland.org.uk/tender-opportunities/" target="_blank">↗ Care England</a> Pathway 2 Beds nursing care tender also active. LGR consultation closed Mar 2026.<a class="src-link" href="https://www.gov.uk/government/consultations/local-government-reorganisation-in-gloucestershire/proposals-for-local-government-reorganisation-in-gloucestershire" target="_blank">↗ GOV.UK</a> GELS community equipment — in-house, no outsourcing confirmed.</td></tr>
+      <tr><td>NHS BSW ICB</td><td>BaNES</td><td><span class="pill pill-watch">Watch</span></td><td>£138m/yr Adults Community Services contract awarded to HCRG Care Group (Apr 2025, 7yr).<a class="src-link" href="https://www.find-tender.service.gov.uk/Notice/030990-2023" target="_blank">↗ FTS</a> Monitor for HCRG sub-contracting opportunities. IUC/111 extended to Medvivo to Apr 2028. BSW is the likely template for BNSSG's 2030 reprocurement — the BSW model mirrors the direction of the NHS 10 Year Plan neighbourhood health framework.<a class="src-link" href="https://www.england.nhs.uk/publication/10-year-health-plan/" target="_blank">↗ NHS 10yr Plan</a></td></tr>
+      <tr><td>BaNES Council</td><td>BaNES / Bristol</td><td><span class="pill pill-watch">Watch</span></td><td>Prevention &amp; Early Intervention adults service live (2 lots, Jan 2026 start). Low-level social care — not SHC's primary scope. Within HCRG territory under BSW contract.</td></tr>
+      <tr><td>Wiltshire Council</td><td>North Somerset (indirect)</td><td><span class="pill pill-watch">Watch</span></td><td>Major community services market engagement underway (May–Jul 2025) — reshaping care at home for adults and children.<a class="src-link" href="https://www.find-tender.service.gov.uk/Notice/022554-2025" target="_blank">↗ FTS</a> Relevant model intelligence even if outside SHC's realistic delivery geography.</td></tr>
+      <tr><td>Swindon Borough Council</td><td>Wiltshire (indirect)</td><td><span class="pill pill-clear">Clear</span></td><td>No relevant activity identified. Within BSW/HCRG contract territory. Not a priority geography for SHC.</td></tr>
+      <tr><td>Somerset Council</td><td>North Somerset</td><td><span class="pill pill-clear">Clear</span></td><td>Crisis and Resilience Fund PMEN (Sep 2025, 5yr) — below threshold and outside SHC's realistic geography. NHS Somerset ICB — no active community health tenders meeting threshold.</td></tr>
+      <tr><td>West of England MCA</td><td>Whole BNSSG patch</td><td><span class="pill pill-watch">Watch</span></td><td>North Somerset joining WECA expected late 2026/early 2027 (residents backed this in Apr 2026 consultation).<a class="src-link" href="https://www.westofengland-ca.gov.uk/north-somerset" target="_blank">↗ WECA</a> WECA devolution expanding — watch for health-adjacent commissioning as settlement grows.<a class="src-link" href="https://www.westofengland-ca.gov.uk/devolution" target="_blank">↗ WECA devolution</a></td></tr>
+      <tr><td>NHS Dorset ICB</td><td>Somerset (indirect)</td><td><span class="pill pill-watch">Watch</span></td><td><strong>Wave 1 neighbourhood health pioneer</strong> — Dorset selected Sep 2025 alongside BNSSG localities.<a class="src-link" href="https://www.dorsetcouncil.gov.uk/news/dorset-one-of-the-first-to-roll-out-neighbourhood-health-services" target="_blank">↗ Dorset Council</a> Five Year Commissioning Plan 2026/27–2030/31 published Mar 2026.<a class="src-link" href="https://nhsdorset.nhs.uk/wp-content/uploads/2026/03/Five-Year-Commissioning-Plan-Strategy-05_02_26.pdf" target="_blank">↗ 5yr Plan</a> Active procurement: Dorset SAIS — ITT due late June 2026, award Dec 2026, start Aug 2027. Block value £4.57m/4yr confirmed.<a class="src-link" href="https://www.find-tender.service.gov.uk/Notice/044385-2026" target="_blank">↗ FTS 044385-2026</a></td></tr>
+      <tr><td>Dorset Council / BCP Council</td><td>Somerset (indirect)</td><td><span class="pill pill-clear">Clear</span></td><td>No active community health tenders meeting threshold. Dorset Council co-leading neighbourhood health implementation with NHS Dorset ICB. BCP Council is a separate unitary authority within the NHS Dorset footprint. Monitor for VCSE, prevention and community health tenders as neighbourhood rollout accelerates in 2026/27.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div style="padding:24px 40px;border-top:1px solid var(--border);background:var(--surface2)">
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-dim);margin-bottom:14px">Procurement portal coverage — known gaps</div>
+  <p style="font-size:12px;color:var(--text-muted);line-height:1.65;margin-bottom:12px">This radar scans <strong style="color:var(--text)">Find a Tender</strong> and <strong style="color:var(--text)">Contracts Finder</strong> as primary sources. However, several authorities in scope use their own e-procurement portals that do <em>not</em> automatically publish to FTS/CF. Opportunities on these portals will not appear in radar scans unless checked directly.</p>
+  <table class="intel-table">
+    <thead>
+      <tr>
+        <th style="width:22%">Authority</th>
+        <th style="width:20%">Primary portal</th>
+        <th style="width:12%">FTS published?</th>
+        <th>Gap risk &amp; recommended action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>NHS BNSSG ICB</td><td>Atamis (health-family.force.com)</td><td><span class="pill pill-clear">Yes — usually</span></td><td>Most BNSSG procurement is published to FTS via SCW CSU. However, some early soft market testing and direct awards may only appear on Atamis. <strong>Recommended:</strong> maintain an Atamis account and watch the BNSSG buyer profile directly.</td></tr>
+      <tr><td>NHS BSW ICB</td><td>Atamis (health-family.force.com)</td><td><span class="pill pill-clear">Yes — usually</span></td><td>Same as BNSSG — SCW CSU publishes to FTS. Direct awards and some PSR notices may only appear on Atamis. <strong>Recommended:</strong> watch BSW buyer profile on Atamis.</td></tr>
+      <tr><td>NHS Gloucestershire ICB</td><td>Atamis (health-family.force.com)</td><td><span class="pill pill-clear">Yes — usually</span></td><td>Published to FTS via SCW CSU. Post-merger with BNSSG (expected Apr 2027), procurement will consolidate.</td></tr>
+      <tr><td>NHS Somerset ICB</td><td>Atamis (health-family.force.com)</td><td><span class="pill pill-clear">Yes — usually</span></td><td>Published to FTS. Somerset ICB clusters with BSW and Dorset — watch for joint cluster procurements.</td></tr>
+      <tr><td>NHS Dorset ICB</td><td>Atamis (health-family.force.com)</td><td><span class="pill pill-clear">Yes — usually</span></td><td>Published to FTS via SCW CSU. Dorset ICB clusters with BSW and Somerset — same watch points apply.</td></tr>
+      <tr><td>NHS England SW Region</td><td>Atamis (health-family.force.com)</td><td><span class="pill pill-clear">Yes — usually</span></td><td>NHSE national and regional procurement (incl. SAIS) is published to FTS. Register on Atamis as an interested provider to receive direct alerts. <strong>Atamis ref to watch: C400346 (Dorset SAIS).</strong></td></tr>
+      <tr><td>Bristol City Council</td><td>InTend / Delta eSourcing</td><td><span class="pill pill-watch">Partial</span></td><td>BCC publishes above-threshold contracts to FTS but uses <strong>ProContract</strong> (Due North) as its primary e-procurement portal. BCC-001 (Public Health Nursing) will appear on both FTS and ProContract when ITT is published. <strong>Recommended:</strong> register on <a class="src-link" href="https://procontract.due-north.com" target="_blank">↗ ProContract</a> with Bristol City Council as buyer.</td></tr>
+      <tr><td>North Somerset Council</td><td>ProContract (Due North)</td><td><span class="pill pill-watch">Partial</span></td><td>North Somerset uses ProContract. Above-threshold contracts should appear on FTS but smaller contracts may not. <strong>Recommended:</strong> monitor <a class="src-link" href="https://procontract.due-north.com" target="_blank">↗ ProContract</a> with North Somerset as buyer.</td></tr>
+      <tr><td>South Gloucestershire Council</td><td>ProContract (Due North)</td><td><span class="pill pill-watch">Partial</span></td><td>South Gloucestershire uses ProContract. Above-threshold on FTS; below-threshold may not appear.</td></tr>
+      <tr><td>BaNES Council</td><td>ProContract (Due North)</td><td><span class="pill pill-watch">Partial</span></td><td>BaNES uses ProContract. Above-threshold on FTS; HCRG contract territory limits SHC relevance.</td></tr>
+      <tr><td>Wiltshire Council</td><td>ProContract (Due North)</td><td><span class="pill pill-watch">Partial</span></td><td>Wiltshire uses ProContract. Outside SHC's realistic geography in any case.</td></tr>
+      <tr><td>Gloucestershire County Council</td><td>ProContract (Due North)</td><td><span class="pill pill-watch">Partial</span></td><td>GCC uses ProContract. Above-threshold on FTS. Good FTS coverage for GCC.</td></tr>
+      <tr><td>Somerset Council</td><td>SupplierLive (ProActisp2p)</td><td><span class="pill pill-watch">Partial</span></td><td>Somerset Council uses SupplierLive. Above-threshold published to FTS. <strong>Recommended:</strong> <a class="src-link" href="https://supplierlive.proactisp2p.com" target="_blank">↗ SupplierLive</a> — register if expanding into Somerset becomes strategic.</td></tr>
+      <tr><td>Swindon Borough Council</td><td>ProContract (Due North)</td><td><span class="pill pill-watch">Partial</span></td><td>Swindon uses ProContract. Not a priority geography for SHC — minimal monitoring required.</td></tr>
+      <tr><td>Dorset Council / BCP Council</td><td>ProContract (Due North)</td><td><span class="pill pill-watch">Partial</span></td><td>Both use ProContract. Given Dorset is now in scope, <strong>recommended:</strong> register on ProContract with Dorset Council and BCP Council as buyers.</td></tr>
+      <tr><td>West of England MCA</td><td>Proactis / WECA website</td><td><span class="pill pill-watch">Partial</span></td><td>WECA publishes some notices to FTS and some directly to its website. Health-adjacent commissioning may appear via grant funding rather than procurement. <strong>Recommended:</strong> subscribe to WECA procurement alerts at <a class="src-link" href="https://www.westofengland-ca.gov.uk/doing-business-with-weca" target="_blank">↗ WECA procurement</a>.</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:11px;color:var(--text-dim);margin-top:12px"><strong style="color:var(--text-muted)">Priority direct registrations recommended:</strong> Atamis (SCW CSU — covers all NHS procurement in scope) · ProContract / Due North (covers BCC, North Somerset, South Glos, BaNES, Wiltshire, GCC, Swindon, Dorset, BCP — single registration covers all) · SupplierLive (Somerset Council) · WECA procurement alerts</p>
+</div>
+<div class="intel-section" id="section-national">
+  <div class="intel-title">National &amp; digital intelligence — NHS England (6 Jun 2026)</div>
+  <table class="intel-table">
+    <thead>
+      <tr>
+        <th style="width:20%">Programme / Fund</th>
+        <th style="width:10%">Scale</th>
+        <th style="width:9%">Status</th>
+        <th>Key findings &amp; SHC relevance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Frontline Productivity Programme</td><td>£2.5bn national</td><td><span class="pill pill-watch">Watch</span></td><td>Launched April 2026. Succeeds the Frontline Digitisation programme. Critically: <strong>50% of the £2.5bn is earmarked for community settings</strong>. Funding flows via regional envelopes to ICBs and providers. Eligible catalogue includes: EPR optimisation, ambient voice technology, clinical AI, federated data platform use cases, digital medicines, and digital support for VCSE organisations. SHC should be engaging with BNSSG ICB now to understand local allocation and eligible investments.<a class="src-link" href="https://www.england.nhs.uk/long-read/capital-guidance-2026-27-to-2029-30/" target="_blank">↗ NHSE Capital Guidance</a><a class="src-link" href="https://www.digitalhealth.net/2026/03/nhs-funding-to-focus-on-non-acute-settings-says-englands-ccio/" target="_blank">↗ CCIO speech</a></td></tr>
+      <tr><td>NHS Tech, Digital &amp; Data Delivery Plan (£7.4bn total)</td><td>£7.4bn (SR25)</td><td><span class="pill pill-watch">Watch</span></td><td>Unpublished DHSC/NHSE internal plan covering seven programmes across the Spending Review period. Relevant to SHC: (1) Frontline Productivity £2.5bn — community focus; (2) Transforming Patient-Facing Services £2.5bn — NHS App, patient engagement, PIFU; (3) Transforming &amp; Connecting Care £1.1bn — single patient record, interoperability; (4) One Digital Programme £148m — digital inclusion, workforce capability.<a class="src-link" href="https://www.digitalhealth.net/2026/03/dhsc-and-nhse-internal-plan-pledges-7-4bn-digital-investment/" target="_blank">↗ Digital Health — £7.4bn plan</a></td></tr>
+      <tr><td>Wayfinder (Patient Care Aggregator)</td><td>£30m programme</td><td><span class="pill pill-clear">Closed</span></td><td>Central funding for the Wayfinder programme ended March 2026 as planned. Transitioning to direct EPR-to-NHS-App integration. Community health settings are now being onboarded to Wayfinder — SHC should assess whether its community services are integrated or on the roadmap. No open procurement.<a class="src-link" href="https://digital.nhs.uk/services/patient-care-aggregator" target="_blank">↗ NHSE — PCA</a></td></tr>
+      <tr><td>Neighbourhood Health Framework (national)</td><td>National policy</td><td><span class="pill pill-watch">Watch</span></td><td>Published March 2026. Sets national goals for ICBs to reflect neighbourhood health in 5-year strategic commissioning plans (due 2026/27). Key metrics: 78% of community health service activity within 18 weeks by 2026/27; 80% by 2028/29. SNP/MNP contract types being developed for 2027/28 procurement. <strong>SHC must be positioned as a credible MNP candidate for BNSSG.</strong><a class="src-link" href="https://www.gov.uk/government/publications/neighbourhood-health-framework/neighbourhood-health-framework" target="_blank">↗ GOV.UK — NH Framework</a></td></tr>
+      <tr><td>NHS England SW Region — service procurement</td><td>Regional</td><td><span class="pill pill-watch">Watch</span></td><td>No active community health tenders meeting threshold this scan. C(E)TR SW Lot (FTS-036586-2025) awarded April 2026. New announcement 12 May 2026: BNSSG ICB receives share of £65.4m package for 2,000 nurse degree apprenticeships across SW over 3 years.<a class="src-link" href="https://www.england.nhs.uk/south/2026/05/12/new-nursing-apprenticeship-opportunities-to-open-up-in-the-south-west/" target="_blank">↗ NHSE SW</a></td></tr>
+      <tr><td>VCSE Digital Support (within Frontline Productivity catalogue)</td><td>TBC allocation</td><td><span class="pill pill-watch">Watch</span></td><td>The Frontline Productivity eligible catalogue explicitly includes "digital support for voluntary, community, and social enterprise organisations." This creates a potential funding route for SHC to support VCSE digital capability in BNSSG — directly relevant to the VCSE Structure &amp; Strategy contract (BNSSG-001) and VCSE Support &amp; Deliver (BNSSG-003).<a class="src-link" href="https://www.digitalhealth.net/2026/01/details-of-nhs-digital-productivity-programme-leaked-online/" target="_blank">↗ FP catalogue details</a></td></tr>
+      <tr><td>DHSC LA Public Health Support Package</td><td>National (£4bn+ PH Grant context)</td><td><span class="pill pill-watch">Watch</span></td><td>DHSC procuring new public health support and improvement package for LAs from 2026/27. Not a delivery contract for SHC, but the PHG is the commissioning mechanism behind BCC-001 (Public Health Nursing). Bristol City Council receives a PHG allocation — monitoring how DHSC reshapes LA public health commissioning from 2026/27 is directly relevant to SHC's BCC-001 bid positioning.<a class="src-link" href="https://www.find-tender.service.gov.uk/procurement/ocds-h6vhtk-059419" target="_blank">↗ FTS</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="intel-section" id="section-nhsbodies">
+  <div class="intel-title">NHS arm's-length &amp; regional bodies — scope &amp; intelligence (6 Jun 2026)</div>
+  <table class="intel-table">
+    <thead>
+      <tr>
+        <th style="width:22%">Body</th>
+        <th style="width:10%">Relevance to SHC</th>
+        <th style="width:9%">Status</th>
+        <th>Key intelligence &amp; procurement notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>NHS South Central &amp; West CSU (SCW)</td><td><span class="pill pill-watch" style="background:var(--green-bg);color:var(--green);border-color:var(--green-border)">High</span></td><td><span class="pill pill-watch">Active</span></td><td>SCW is the procurement vehicle for nearly all NHS contracts in this radar. SCW also hosts the <strong>Child Health Information Service (CHIS)</strong> for the SW region. <strong>Action: maintain active Atamis account registered with SCW as the primary portal for all NHS procurement in scope.</strong><a class="src-link" href="https://health-family.force.com/s/Welcome" target="_blank">↗ Atamis</a></td></tr>
+      <tr><td>NHS England South West Region</td><td><span class="pill pill-watch" style="background:var(--green-bg);color:var(--green);border-color:var(--green-border)">High</span></td><td><span class="pill pill-watch">Active</span></td><td>NHS England SW commissions Section 7A public health services (SAIS, screening, cervical cytology, diabetic eye screening, bowel cancer screening) across the SW — all managed via SCW/Atamis. BNSSG and Dorset SAIS both commissioned here. Responsibility for SAIS contracts transfers from NHSE to ICBs April 2027.<a class="src-link" href="https://www.england.nhs.uk/south/" target="_blank">↗ NHSE SW</a></td></tr>
+      <tr><td>UK Health Security Agency (UKHSA)</td><td><span class="pill pill-watch">Medium</span></td><td><span class="pill pill-clear">Monitor</span></td><td>UKHSA manages public health outbreak response and works alongside NHSE on immunisation. No direct UKHSA procurement activity identified for BNSSG that meets SHC's threshold. UKHSA SW is based in Bristol.<a class="src-link" href="https://www.gov.uk/government/organisations/uk-health-security-agency" target="_blank">↗ UKHSA</a></td></tr>
+      <tr><td>Health Innovation South West</td><td><span class="pill pill-watch">Medium</span></td><td><span class="pill pill-clear">Monitor</span></td><td>One of 15 NHS Health Innovation Networks. Covers Devon, Somerset, Cornwall &amp; Isles of Scilly (not BNSSG directly — BNSSG sits within Health Innovation West of England). Relevant as a route for innovation adoption, digital health pilots and NIHR-adjacent funding calls.<a class="src-link" href="https://healthinnovationsouthwest.com" target="_blank">↗ Health Innovation SW</a></td></tr>
+      <tr><td>Health Innovation West of England (formerly AHSN)</td><td><span class="pill pill-watch" style="background:var(--green-bg);color:var(--green);border-color:var(--green-border)">High</span></td><td><span class="pill pill-watch">Watch</span></td><td>Health Innovation West of England covers BNSSG directly. Routes innovation adoption, digital health pilots and NHSE innovation funding into the BNSSG system. Monitor for any funded implementation calls or adoption grants relevant to SHC's digital programme.<a class="src-link" href="https://healthinnovationwestofengland.co.uk" target="_blank">↗ HI West of England</a></td></tr>
+      <tr><td>NHS Shared Business Services (NHS SBS)</td><td><span class="pill pill-watch">Low–Medium</span></td><td><span class="pill pill-clear">Monitor</span></td><td>NHS SBS provides back-office services to NHS organisations nationally. Not a commissioner of community health services. No active procurement opportunities for SHC identified.<a class="src-link" href="https://www.sbs.nhs.uk" target="_blank">↗ NHS SBS</a></td></tr>
+      <tr><td>NHS Supply Chain</td><td><span class="pill pill-watch">Low</span></td><td><span class="pill pill-clear">Monitor</span></td><td>NHS Supply Chain manages procurement of clinical and non-clinical products for NHS providers. SHC will be a customer of NHS Supply Chain for clinical consumables — not a procurement opportunity in its own right.<a class="src-link" href="https://www.supplychain.nhs.uk" target="_blank">↗ NHS Supply Chain</a></td></tr>
+      <tr><td>NHS Blood &amp; Transplant (NHSBT)</td><td><span class="pill pill-watch">Low</span></td><td><span class="pill pill-clear">Monitor</span></td><td>NHSBT supplies blood, tissues and organs to hospitals. SHC is not an acute provider. NHSBT's <strong>Community Grants Programme</strong> (focused on blood donation diversity) is a potential small grant route for SHC's VCSE partners. No actionable SHC procurement activity identified.<a class="src-link" href="https://www.nhsbt.nhs.uk" target="_blank">↗ NHSBT</a></td></tr>
+      <tr><td>NHS Resolution</td><td><span class="pill pill-watch">Low</span></td><td><span class="pill pill-clear">Monitor</span></td><td>NHS Resolution manages clinical negligence indemnity schemes. SHC participates in CNST as a provider. Not a commissioner of community health services. Relevant only in the context of SHC's risk management — particularly important if SHC takes on new service delivery (e.g. SAIS, Dorset) outside its existing CNST scope.<a class="src-link" href="https://resolution.nhs.uk" target="_blank">↗ NHS Resolution</a></td></tr>
+      <tr><td>NHS England — Screening Programmes (Section 7A)</td><td><span class="pill pill-watch">Medium</span></td><td><span class="pill pill-watch">Watch</span></td><td>NHS England commissions population-wide screening programmes (cervical, bowel, diabetic eye, AAA, breast, antenatal/newborn) under Section 7A. These transfer to ICB commissioning responsibility from April 2027 — the same transition affecting SAIS. Watch for any SW-region screening reprocurement notices via SCW/Atamis post-April 2027.<a class="src-link" href="https://www.gov.uk/government/publications/public-health-commissioning-in-the-nhs-2026-to-2027/nhs-public-health-functions-agreement-2026-to-2027" target="_blank">↗ Section 7A Agreement 2026/27</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <span>SHC Procurement Intelligence · National &amp; Digital Scope v1.16</span>
+  <span>Scans: Find a Tender · Contracts Finder · ICB portals · LA procurement portals · SCW CSU · Atamis · UKHSA · NHSE SW · WECA · Care England</span>
+</div>
+
+<script>
+var activeStatusFilter = 'all';
+
+document.addEventListener('DOMContentLoaded', function() {
+  var now = new Date();
+  document.querySelectorAll('.opp-card[data-added]').forEach(function(card) {
+    var added = new Date(card.dataset.added);
+    var days = (now - added) / (1000 * 60 * 60 * 24);
+    if (days <= 7) {
+      var titleEl = card.querySelector('.card-title');
+      if (titleEl && !titleEl.querySelector('.new-badge')) {
+        var badge = document.createElement('span');
+        badge.className = 'new-badge';
+        badge.textContent = 'New';
+        titleEl.appendChild(badge);
+      }
+    }
+  });
+});
+
+function toggleSection(bodyId, label) {
+  var body = document.getElementById(bodyId);
+  if (!body) return;
+  body.classList.toggle('collapsed');
+  label.classList.toggle('collapsed');
+}
+
+function toggleCard(card) { card.classList.toggle('open'); }
+
+function filterCards(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  activeStatusFilter = filter;
+  if (filter === 'excluded') {
+    var body = document.getElementById('body-excluded');
+    var label = document.getElementById('section-excluded');
+    if (body && body.classList.contains('collapsed')) {
+      body.classList.remove('collapsed');
+      if (label) label.classList.remove('collapsed');
+    }
+  }
+  var cards = document.querySelectorAll('.opp-card');
+  var visible = 0;
+  cards.forEach(function(card) {
+    var s = card.dataset.status, r = card.dataset.rec;
+    var show = false;
+    if (filter === 'all')                               show = true;
+    else if (filter === s)                              show = true;
+    else if (filter === 'consult'  && r === 'inscope')  show = true;
+    else if (filter === 'shape'    && r === 'shape')    show = true;
+    else if (filter === 'monitor'  && r === 'monitor')  show = true;
+    else if (filter === 'walk'     && r === 'walk')     show = true;
+    else if (filter === 'excluded' && (r === 'excluded' || s === 'below' || s === 'excluded')) show = true;
+    card.style.display = show ? 'block' : 'none';
+    if (show) visible++;
+  });
+  document.querySelectorAll('.section-label').forEach(function(l) {
+    l.style.display = filter === 'all' ? 'block' : 'none';
+  });
+  document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
+</body>
+</html>
